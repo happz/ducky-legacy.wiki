@@ -26,7 +26,8 @@
   * `r11` aka `CS` - segment 8-bit register, contains index of current code segment
   * `r12` aka `DS` - segment 8-bit register, contains index of current data segment
   * `r13` aka `Flags` - 16-bit flag register
-  * `r14` aka `IP` - 16-bit instruction pointer, contains address of **next** instruction to be executed
+  * `r14` aka `SP` - 16-bit stack pointer, contains address of the last push'ed value on stack
+  * `r15` aka `IP` - 16-bit instruction pointer, contains address of **next** instruction to be executed
 * special registers are protected and cannot be modified by standard means (`push flags; <modify flags>; pop flags`)
 
 ### Segment registers
