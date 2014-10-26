@@ -5,6 +5,10 @@ Simple virtual CPU/machine
 
 - - -
 
+* [Architecture](architecture)
+* [Instruction set](instruction_set)
+
+
 # Features
 
 * wanna-be RISC instruction set, based on LOAD/STORE architecture, with fixed instruction width
@@ -33,5 +37,3 @@ Simple virtual CPU/machine
 * dynamic load/unload of bytecode
 * external file I/O support
 
-* [Architecture](architecture)
-* [Instruction set](instruction_set)
