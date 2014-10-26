@@ -13,125 +13,17 @@
 * `rN` refers to generaly any register, from `r0` up to `r10` - `r11` and above are refered to by their common names (e.g. `SP`) even if instruction supports manipulation with such register using its `rN` name.
 * `rA`, `rB` refer to the first and the second instruction operand respectively and stand for any register.
 
-### NOP
-
-`nop`
-
-Do exactly nothing. Consume one cycle, all flags, registers (with exception if `IP`) and memory are left unmodified.
-
-### INT
-
-`int rN`
-
-Invoke software interrupt routine whose number is stored in register `rN`. Save all registers (except `r0`) on stack, enable privileged mode and set `IP`, `CS` and `DS` to point to the address that's stored in the interrupt table on offset corresponding to the interrupt number to allow execution of routine.
-
-### RETINT
-
-`retint`
-
-Return from interrupt routine. CPU state is restored from stack, and if routine wishes to return output, it is stored in `r0`.
-
-### CLI
-
-`cli`
-
-Disable delivery of maskable hardware interrupts to the current CPU.
-
-### STI
-
-`sti`
-
-Enable delivery of maskable hardware interrupts to the current CPU.
-
-### HLT
-
-`hlt rN`
-
-Halt CPU. Its running state is terminated and no additional instructions are executed. Content of `rN` is returned to the host system as a status message of finished program.
-
-### PUSH
-
-`push rN`
-
-Decrement `SP` and store content of `rN` on top of the stack.
-
-### POP
-
-`pop rN`
-
-Load value from top of the stack into `rN` and increment `SP`.
-
-### LOAD
-
-`load rA, rB`, `load rA, rB b` for `uint8` access
-
-Load value from memory from address, stored in register `rB`, and store it in `rA`.
-
-### LOADA
-
-`loada rA, N`, `loada rA, N b` for `uint8` operand
-
-Load constant into `rA`.
-
-### STORE
-
-`store rA, rB`, `store rA, rB b` for `uint8` access
-
-Store value from `rB` into memory on address, stored in `rA`.
-
-### INC
-
-`inc rA`
-
-Incement content of `rA` by one.
-
-### DEC
-
-`dec rA`
-
-Decrement content of `rA` by one.
-
 ### ADD
 
 `add rA, rB`
 
 Add `rB` to `rA`.
 
-### SUB
+### AND
 
-`sub rA, rB`
+`and rA, rB`
 
-Subtract `rB` from `rA`.
-
-### MUL
-
-`mul rA, rB`
-
-Multiply `rA` by `rB`.
-
-### DIV
-
-`div rA, rB`
-
-Divide `rA` by `rB`.
-
-### JMP
-
-`jmp rN`
-
-Perform jump to address, stored in `rN`.
-
-### JE
-
-`je rN`
-
-Perform jump to address, stored in `rN`, if `e` flag is set.
-
-### JNE
-
-`jne rN`
-
-Perform jump to address, stored in `rN`, if `n` flag is not set.
+Perform bitwise AND operation of pair of bits from `rA` and `rB` and store result in `rA`.
 
 ### CALL
 
@@ -139,35 +31,17 @@ Perform jump to address, stored in `rN`, if `n` flag is not set.
 
 Call subroutine. Save `IP` on stack and perform jump to the address that's stored in `rN`.
 
-### RET
+### CLI
 
-`ret`
+`cli`
 
-Return from subroutine. Restore `IP` from stack, and if routine wishes to return output, it is stored in `r0`.
+Disable delivery of maskable hardware interrupts to the current CPU.
 
-### IN
+### CMP
 
-`in rA, rB`, `in rA, rB b` for `uint8` access
+`cmp rA, rB`
 
-Read from IO port `rA` and store data in `rB`.
-
-### OUT
-
-`out rA, rB`, `out rA, rB b` for `uint8` access
-
-Write `rB` to IO port `rA`.
-
-### RST
-
-`rst`
-
-Reset CPU's state.
-
-### IDLE
-
-`idle`
-
-Put CPU into idle state. Don't execute next instruction until hardware interrupt is delivered.
+Compare content of `rA` and `rB` and modify arithmetic flags accordingly.
 
 ### CPUID
 
@@ -175,11 +49,65 @@ Put CPU into idle state. Don't execute next instruction until hardware interrupt
 
 Request CPU and Core identification, it will be stored in `rA`.
 
-### JZ
+### DEC
 
-`jz rN`
+`dec rA`
 
-Perform jump to address, stored in `rN`, if `z` flag is set.
+Decrement content of `rA` by one.
+
+### DIV
+
+`div rA, rB`
+
+Divide `rA` by `rB`.
+
+### HLT
+
+`hlt rN`
+
+Halt CPU. Its running state is terminated and no additional instructions are executed. Content of `rN` is returned to the host system as a status message of finished program.
+
+### IN
+
+`in rA, rB`, `in rA, rB b` for `uint8` access
+
+Read from IO port `rA` and store data in `rB`.
+
+### IDLE
+
+`idle`
+
+Put CPU into idle state. Don't execute next instruction until hardware interrupt is delivered.
+
+### INC
+
+`inc rA`
+
+Incement content of `rA` by one.
+
+### INT
+
+`int rN`
+
+Invoke software interrupt routine whose number is stored in register `rN`. Save all registers (except `r0`) on stack, enable privileged mode and set `IP`, `CS` and `DS` to point to the address that's stored in the interrupt table on offset corresponding to the interrupt number to allow execution of routine.
+
+### JE
+
+`je rN`
+
+Perform jump to address, stored in `rN`, if `e` flag is set.
+
+### JMP
+
+`jmp rN`
+
+Perform jump to address, stored in `rN`.
+
+### JNE
+
+`jne rN`
+
+Perform jump to address, stored in `rN`, if `n` flag is not set.
 
 ### JNS
 
@@ -199,23 +127,41 @@ Perform jump to address, stored in `rN`, if `z` flag is not set.
 
 Perform jump to address, stored in `rN`, if `s` flag is set.
 
-### AND
+### JZ
 
-`and rA, rB`
+`jz rN`
 
-Perform bitwise AND operation of pair of bits from `rA` and `rB` and store result in `rA`.
+Perform jump to address, stored in `rN`, if `z` flag is set.
 
-### OR
+### LOAD
 
-`or rA, rB`
+`load rA, rB`, `load rA, rB b` for `uint8` access
 
-Perform bitwise OR operation of pair of bits from `rA` and `rB` and store result in `rA`.
+Load value from memory from address, stored in register `rB`, and store it in `rA`.
 
-### XOR
+### LOADA
 
-`xor rA, rB`
+`loada rA, N`, `loada rA, N b` for `uint8` operand
 
-Perform bitwise XOR operation of pair of bits from `rA` and `rB` and store result in `rA`.
+Load constant into `rA`.
+
+### MOV
+
+`mov rA, rB`
+
+Move content of `rB` into `rA`. `rB` remains untouched.
+
+### MUL
+
+`mul rA, rB`
+
+Multiply `rA` by `rB`.
+
+### NOP
+
+`nop`
+
+Do exactly nothing. Consume one cycle, all flags, registers (with exception if `IP`) and memory are left unmodified.
 
 ### NOT
 
@@ -223,11 +169,71 @@ Perform bitwise XOR operation of pair of bits from `rA` and `rB` and store resul
 
 Invert value of each bit in `rA`.
 
-# CMP
+### OR
 
-`cmp rA, rB`
+`or rA, rB`
 
-Compare content of `rA` and `rB` and modify arithmetic flags accordingly.
+Perform bitwise OR operation of pair of bits from `rA` and `rB` and store result in `rA`.
+
+### OUT
+
+`out rA, rB`, `out rA, rB b` for `uint8` access
+
+Write `rB` to IO port `rA`.
+
+### POP
+
+`pop rN`
+
+Load value from top of the stack into `rN` and increment `SP`.
+
+### PUSH
+
+`push rN`
+
+Decrement `SP` and store content of `rN` on top of the stack.
+
+### RET
+
+`ret`
+
+Return from subroutine. Restore `IP` from stack, and if routine wishes to return output, it is stored in `r0`.
+
+### RETINT
+
+`retint`
+
+Return from interrupt routine. CPU state is restored from stack, and if routine wishes to return output, it is stored in `r0`.
+
+### RST
+
+`rst`
+
+Reset CPU's state.
+
+### STI
+
+`sti`
+
+Enable delivery of maskable hardware interrupts to the current CPU.
+
+### STORE
+
+`store rA, rB`, `store rA, rB b` for `uint8` access
+
+Store value from `rB` into memory on address, stored in `rA`.
+
+### SUB
+
+`sub rA, rB`
+
+Subtract `rB` from `rA`.
+
+### XOR
+
+`xor rA, rB`
+
+Perform bitwise XOR operation of pair of bits from `rA` and `rB` and store result in `rA`.
 
 ## Instruction flags
 
@@ -255,6 +261,7 @@ Instruction | Privileged? | Modified flags   | Modified registers
 `JNZ`       |             | `z = 0`          | `IP`
 `LOAD`      |             | `z`              | `rA`
 `LOADA`     |             | `z`              | `rA`
+`MOV`       |             |                  | `rA`
 `MUL`       |             | `z`              | `rA`
 `NOP`       |             |                  |
 `NOT`       |             | `z`              | `rA`
