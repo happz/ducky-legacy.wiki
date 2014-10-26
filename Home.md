@@ -5,7 +5,7 @@ Simple virtual CPU/machine
 
 - - -
 
-* [Architecture](architecture)
+* [Architecture](Architecture-overview)
 * [Instruction set](instruction_set)
 
 
