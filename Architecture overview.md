@@ -20,8 +20,8 @@
 
 ## Registers
 
-* 16 unsigned 16-bit purpouse registers, named `r0` to `r15`
-* registers `r0` - `r10` are general purpouse
+* 16 unsigned 16-bit purpose registers, named `r0` to `r15`
+* registers `r0` - `r10` are general purpose
 * registers `r11` - `r15` are reserved for special purposes
   * `r11` aka `CS` - segment 8-bit register, contains index of current code segment
   * `r12` aka `DS` - segment 8-bit register, contains index of current data segment
