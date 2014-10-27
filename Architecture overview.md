@@ -33,7 +33,7 @@
 ### Segment registers
 
 * program is loaded into its own code segment, and owns its own data segment. Their numbers are stored in registers `CS`, `DS` respectively
-* before every memory accesses the final address is produced by multiplying requested address by proper segment register
+* before every memory accesses the final address is produced by multiplying proper segment number and adding requested address
 
 ### Flags register
 
