@@ -20,15 +20,14 @@
 
 ## Registers
 
-* 16 unsigned 16-bit purpose registers, named `r0` to `r15`
-* registers `r0` - `r10` are general purpose
-* registers `r11` - `r15` are reserved for special purposes
-  * `r11` aka `CS` - segment 8-bit register, contains index of current code segment
-  * `r12` aka `DS` - segment 8-bit register, contains index of current data segment
-  * `r13` aka `Flags` - 16-bit flag register
-  * `r14` aka `SP` - 16-bit stack pointer, contains address of the last push'ed value on stack
-  * `r15` aka `IP` - 16-bit instruction pointer, contains address of **next** instruction to be executed
-* special registers are protected and cannot be modified by standard means (`push flags; <modify flags>; pop flags`)
+* 32 16-bit general purpose registers, named `r0` to `r31`
+* 5 other registers with special purpose
+  * `CS` - segment 8-bit register, contains index of current code segment
+  * `DS` - segment 8-bit register, contains index of current data segment
+  * `Flags` - 16-bit flag register
+  * `SP` - 16-bit stack pointer, contains address of the last push'ed value on stack
+  * `IP` - 16-bit instruction pointer, contains address of **next** instruction to be executed
+  * special registers are protected and cannot be modified by standard means (`push flags; <modify flags>; pop flags`)
 
 ### Segment registers
 
