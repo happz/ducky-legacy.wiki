@@ -2,17 +2,19 @@
 
 ## Design principles
 
-* instructions work with registers **only** - no memory addresses, no constants
 * load and store operations are performed by dedicated instructions
-* all memory-register transfers work with unsigned 16-bit integers (`uint16`) unless instruction supports unsigned 8-bit (`uint8`) operand too - modificator `b` is used.
+* all memory-register transfers work with 16-bit (`uint16` - "word") or with 8-bit (`uint8` - "byte") operands
 * all memory-register transfers work with addresses that are aligned to the size of their operands - 2 bytes for `uint16`, 1 byte (so no alignment at all) for `uint8`
 * in most cases, destination operand is the first one. Exceptions are instructions that work with IO ports.
 
 ## List of available instruction
 
-* `rN` refers to generaly any register, from `r0` up to `r10` - `r11` and above are refered to by their common names (e.g. `SP`) even if instruction supports manipulation with such register using its `rN` name.
+* `rN` refers to generaly any register, from `r0` up to `r31` - special registers are refered to by their common names (e.g. `SP`).
 * `rA`, `rB` refer to the first and the second instruction operand respectively and stand for any register.
+* `[value]` mean immediate, absolute value
+* `@label` mean label/address used as destinations of branching instructions
 
+** Text below is outdated! I'l fix it as soon as possible, to match current state of instruction set after the massive overhaul by 2c7e906dcffbd67c980a9030dc65d78bf898e10c **
 ### ADD
 
 `add rA, rB`
