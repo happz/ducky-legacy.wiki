@@ -14,7 +14,7 @@
 * `[value]` mean immediate, absolute value
 * `@label` mean label/address used as destinations of branching instructions
 
-Text below is outdated! I'l fix it as soon as possible, to match current state of instruction set after the massive overhaul by 2c7e906dcffbd67c980a9030dc65d78bf898e10c
+**Text below is outdated! I'l fix it as soon as possible, to match current state of instruction set after the massive overhaul by https://github.com/happz/ducky/commit/2c7e906dcffbd67c980a9030dc65d78bf898e10c**
 
 ### ADD
 
