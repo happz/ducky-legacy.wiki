@@ -9,12 +9,64 @@
 
 ## List of available instruction
 
-* `rN` refers to generaly any register, from `r0` up to `r31` - special registers are refered to by their common names (e.g. `SP`).
+* `rN` refers to generaly any register, from `r0` up to `r12` - special registers are refered to by their common names (e.g. `SP`).
 * `rA`, `rB` refer to the first and the second instruction operand respectively and stand for any register.
-* `[value]` mean immediate, absolute value
-* `@label` mean label/address used as destinations of branching instructions
+* `<value>` means immediate, absolute value. This covers both integers, specified as base 10 or base 16 integers, both positive and negative, and labels and addresses, specified as `&label`
 
 **Text below is outdated! I'l fix it as soon as possible, to match current state of instruction set after the massive overhaul by https://github.com/happz/ducky/commit/2c7e906dcffbd67c980a9030dc65d78bf898e10c**
+
+**Working on it right now**
+
+### LB
+
+`lb rA, rB`, `lb rA, rB[<offset>]`
+
+Load 8-bit value from memory from address, stored in `rB`, and store it in `rA`. If `offset` is specified, address is modified with this offset before accessing memory.
+
+`lb r0, r1`, `lb r0, fp[8]`, `lb r0, sp[-0x8]`
+
+### LI
+
+`li rA, <constant>`
+
+Load constant into `rA`.
+
+### LW
+
+`lw rA, rB`, `lw rA, rB[<offset>]`
+
+Load 16-bit value from memory from address, stored in `rB`, and store it in `rA`. If `offset` is specified, address is modified with this offset before accessing memory.
+
+`lw r0, r1`, `lw r0, fp[8]`, `lw r0, sp[-0x8]`
+
+### NOP
+
+`nop`
+
+Do exactly nothing. Consume one cycle, all flags, registers (with exception if `IP`) and memory are left unmodified.
+
+### STW
+
+`stw rA, rB`, `stw rA[<offset>], rB`
+
+Store 16-bit value from `rB` in memory at address, stored in `rA`. If `offset` is specified, address is modified with this offset before accessing memory.
+
+`stw r0, r1`, `stw fp[8], r0`, `stw sp[-0x8], r0`
+
+## Instruction flags
+
+Instruction | Privileged? | Modified flags   | Modified registers
+------------|-------------|------------------|-------------------
+`LB`        |             | `z`              | `rA`
+`LI`        |             | `z`              | `rA`
+`LW`        |             | `z`              | `rA`
+`NOP`       |             |                  |
+`STB`       |             |                  |
+`STW`       |             |                  |
+
+-----
+
+
 
 ### ADD
 
@@ -136,11 +188,6 @@ Perform jump to address, stored in `rN`, if `s` flag is set.
 
 Perform jump to address, stored in `rN`, if `z` flag is set.
 
-### LOAD
-
-`load rA, rB`, `load rA, rB b` for `uint8` access
-
-Load value from memory from address, stored in register `rB`, and store it in `rA`.
 
 ### LOADA
 
@@ -159,12 +206,6 @@ Move content of `rB` into `rA`. `rB` remains untouched.
 `mul rA, rB`
 
 Multiply `rA` by `rB`.
-
-### NOP
-
-`nop`
-
-Do exactly nothing. Consume one cycle, all flags, registers (with exception if `IP`) and memory are left unmodified.
 
 ### NOT
 
@@ -220,11 +261,6 @@ Reset CPU's state.
 
 Enable delivery of maskable hardware interrupts to the current CPU.
 
-### STORE
-
-`store rA, rB`, `store rA, rB b` for `uint8` access
-
-Store value from `rB` into memory on address, stored in `rA`.
 
 ### SUB
 
@@ -238,10 +274,6 @@ Subtract `rB` from `rA`.
 
 Perform bitwise XOR operation of pair of bits from `rA` and `rB` and store result in `rA`.
 
-## Instruction flags
-
-Instruction | Privileged? | Modified flags   | Modified registers
-------------|-------------|------------------|-------------------
 `ADD`       |             | `z`              | `rA`
 `AND`       |             | `z`              | `rA`
 `CALL`      |             |                  | `IP`, `r0` if there's return value
@@ -262,11 +294,8 @@ Instruction | Privileged? | Modified flags   | Modified registers
 `JNE`       |             | `e = 0`          | `IP`
 `JNS`       |             | `s = 0`          | `IP`
 `JNZ`       |             | `z = 0`          | `IP`
-`LOAD`      |             | `z`              | `rA`
-`LOADA`     |             | `z`              | `rA`
 `MOV`       |             |                  | `rA`
 `MUL`       |             | `z`              | `rA`
-`NOP`       |             |                  |
 `NOT`       |             | `z`              | `rA`
 `OR`        |             | `z`              | `rA`
 `OUT`       | yes         |                  | `rB`
@@ -276,6 +305,5 @@ Instruction | Privileged? | Modified flags   | Modified registers
 `RETINT`    | yes         | `privileged = 0` | all restored from stack
 `RST`       | yes         | `privileged = 0`, `hwint` = 1, `[eq|z|o|s] = 0` | all set to zero
 `STI`       | yes         | `hwint = 1`      |
-`STORE`     |             |                  |
 `SUB`       |             | `z`              | `rA`
 `XOR`       |             | `z`              | `rA`
