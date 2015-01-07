@@ -17,7 +17,37 @@
 
 **Working on it right now**
 
-### LB
+### call
+
+`call rN`, `call <address>`
+
+Call subroutine. Create new stack frame and perform jump to the specified address.
+
+### cli
+
+`cli`
+
+Disable delivery of maskable hardware interrupts to the current CPU.
+
+### hlt
+
+`hlt rN`, `hlt <exit code>`
+
+Halt CPU. Its running state is terminated and no additional instructions are executed. Content of `rN` or specified `exit code` is returned to the machines as a exit code of finished program.
+
+### idle
+
+`idle`
+
+Put CPU into idle state. Don't execute next instruction until hardware interrupt is delivered.
+
+### int
+
+`int rN`, `int <routine>`
+
+Invoke software interrupt routine whose number is stored in register `rN`, or passed as immediate value. Allocate new stack page, save all registers (except `r0`) on stack, enable privileged mode and set `ip`, `cs` and `ds` to point to the address that's stored in the interrupt table on offset corresponding to the interrupt number to allow execution of routine.
+
+### lb
 
 `lb rA, rB`, `lb rA, rB[<offset>]`
 
@@ -25,13 +55,13 @@ Load 8-bit value from memory from address, stored in `rB`, and store it in `rA`.
 
 `lb r0, r1`, `lb r0, fp[8]`, `lb r0, sp[-0x8]`
 
-### LI
+### li
 
 `li rA, <constant>`
 
 Load constant into `rA`.
 
-### LW
+### lw
 
 `lw rA, rB`, `lw rA, rB[<offset>]`
 
@@ -39,13 +69,52 @@ Load 16-bit value from memory from address, stored in `rB`, and store it in `rA`
 
 `lw r0, r1`, `lw r0, fp[8]`, `lw r0, sp[-0x8]`
 
-### NOP
+### mov
+
+`mov rA, rB`
+
+Move content of `rB` into `rA`. `rB` remains untouched.
+
+`mov r0, r1`
+
+### nop
 
 `nop`
 
 Do exactly nothing. Consume one cycle, all flags, registers (with exception if `IP`) and memory are left unmodified.
 
-### STW
+### ret
+
+`ret`
+
+Return from subroutine. Stack frame is destroyed, no other registers are modified - routines may use any of them to pass return values.
+
+### retint
+
+`retint`
+
+Return from interrupt routine. CPU state is restored from stack, stack page is deallocated, and if routine wishes to return output, it is stored in `r0`.
+
+### rst
+
+`rst`
+
+Reset CPU's state.
+
+### stb
+
+`stb rA, rB`, `stb rA[<offset>], rB`
+
+Store lower 8 bits from `rB` in memory at address, stored in `rA`. If `offset` is specified, address is modified with this offset before accessing memory.
+
+`stb r0, r1`, `stb fp[8], r0`, `stb sp[-0x8], r0`
+
+### sti
+
+`sti`
+
+Enable delivery of maskable hardware interrupts to the current CPU.
+### stw
 
 `stw rA, rB`, `stw rA[<offset>], rB`
 
@@ -53,16 +122,35 @@ Store 16-bit value from `rB` in memory at address, stored in `rA`. If `offset` i
 
 `stw r0, r1`, `stw fp[8], r0`, `stw sp[-0x8], r0`
 
+### swp
+
+`swp rA, rB`
+
+Swap values of two registers.
+
+`swp r0, r1`
+
 ## Instruction flags
 
 Instruction | Privileged? | Modified flags   | Modified registers
 ------------|-------------|------------------|-------------------
-`LB`        |             | `z`              | `rA`
-`LI`        |             | `z`              | `rA`
-`LW`        |             | `z`              | `rA`
-`NOP`       |             |                  |
-`STB`       |             |                  |
-`STW`       |             |                  |
+`call`      |             |                  | `ip`, `sp`, `fp`
+`cli`       | yes         | `hwint = 0`      |
+`hlt`       | yes         |                  |
+`idle`      |             |                  |
+`int`       |             | `privileged = 1` | `ip`, `cs`, `ds`, `sp`, `fp`, `r0` if there's return value
+`lb`        |             | `z`              | `rA`
+`li`        |             | `z`              | `rA`
+`lw`        |             | `z`              | `rA`
+`mov`       |             |                  | `rA`
+`nop`       |             |                  |
+`ret`       |             |                  | `ip`, `sp`, `fp`, registers with return values
+`retint`    | yes         | `privileged = 0` | all restored to state saved by the last `int`
+`rst`       | yes         | `privileged = 0`, `hwint` = 1, `[e|z|o|s] = 0` | all set to zero
+`stb`       |             |                  |
+`sti`       | yes         | `hwint = 1`      |
+`stw`       |             |                  |
+`swp`       |             |                  | `rA`, `rB`
 
 -----
 
@@ -79,18 +167,6 @@ Add `rB` to `rA`.
 `and rA, rB`
 
 Perform bitwise AND operation of pair of bits from `rA` and `rB` and store result in `rA`.
-
-### CALL
-
-`call rN`
-
-Call subroutine. Save `IP` on stack and perform jump to the address that's stored in `rN`.
-
-### CLI
-
-`cli`
-
-Disable delivery of maskable hardware interrupts to the current CPU.
 
 ### CMP
 
@@ -116,35 +192,17 @@ Decrement content of `rA` by one.
 
 Divide `rA` by `rB`.
 
-### HLT
-
-`hlt rN`
-
-Halt CPU. Its running state is terminated and no additional instructions are executed. Content of `rN` is returned to the host system as a status message of finished program.
-
 ### IN
 
 `in rA, rB`, `in rA, rB b` for `uint8` access
 
 Read from IO port `rA` and store data in `rB`.
 
-### IDLE
-
-`idle`
-
-Put CPU into idle state. Don't execute next instruction until hardware interrupt is delivered.
-
 ### INC
 
 `inc rA`
 
 Incement content of `rA` by one.
-
-### INT
-
-`int rN`
-
-Invoke software interrupt routine whose number is stored in register `rN`. Save all registers (except `r0`) on stack, enable privileged mode and set `IP`, `CS` and `DS` to point to the address that's stored in the interrupt table on offset corresponding to the interrupt number to allow execution of routine.
 
 ### JE
 
@@ -188,19 +246,6 @@ Perform jump to address, stored in `rN`, if `s` flag is set.
 
 Perform jump to address, stored in `rN`, if `z` flag is set.
 
-
-### LOADA
-
-`loada rA, N`, `loada rA, N b` for `uint8` operand
-
-Load constant into `rA`.
-
-### MOV
-
-`mov rA, rB`
-
-Move content of `rB` into `rA`. `rB` remains untouched.
-
 ### MUL
 
 `mul rA, rB`
@@ -237,31 +282,6 @@ Load value from top of the stack into `rN` and increment `SP`.
 
 Decrement `SP` and store content of `rN` on top of the stack.
 
-### RET
-
-`ret`
-
-Return from subroutine. Restore `IP` from stack, and if routine wishes to return output, it is stored in `r0`.
-
-### RETINT
-
-`retint`
-
-Return from interrupt routine. CPU state is restored from stack, and if routine wishes to return output, it is stored in `r0`.
-
-### RST
-
-`rst`
-
-Reset CPU's state.
-
-### STI
-
-`sti`
-
-Enable delivery of maskable hardware interrupts to the current CPU.
-
-
 ### SUB
 
 `sub rA, rB`
@@ -276,17 +296,12 @@ Perform bitwise XOR operation of pair of bits from `rA` and `rB` and store resul
 
 `ADD`       |             | `z`              | `rA`
 `AND`       |             | `z`              | `rA`
-`CALL`      |             |                  | `IP`, `r0` if there's return value
-`CLI`       | yes         | `hwint = 0`      |
 `CPUID`     | yes         |                  | `rA`
 `CMP`       |             | `e`, `z`, `s`    |
 `DEC`       |             | `z`              |
 `DIV`       |             | `z`              | `rA`
-`HLT`       | yes         |                  |
-`IDLE`      |             |                  |
 `IN`        | yes         |                  | `rB`
 `INC`       |             | `z`              | `rA`
-`INT`       |             | `privileged = 1` | `IP`, `CS`, `DS`, `SP`, `r0` if there's return value
 `JE`        |             | `e = 0`          | `IP`
 `JMP`       |             |                  | `IP`
 `JS`        |             | `s = 0`          | `IP`
@@ -294,7 +309,6 @@ Perform bitwise XOR operation of pair of bits from `rA` and `rB` and store resul
 `JNE`       |             | `e = 0`          | `IP`
 `JNS`       |             | `s = 0`          | `IP`
 `JNZ`       |             | `z = 0`          | `IP`
-`MOV`       |             |                  | `rA`
 `MUL`       |             | `z`              | `rA`
 `NOT`       |             | `z`              | `rA`
 `OR`        |             | `z`              | `rA`
@@ -302,8 +316,6 @@ Perform bitwise XOR operation of pair of bits from `rA` and `rB` and store resul
 `POP`       |             |                  | `rA`
 `PUSH`      |             |                  | `rA`
 `RET`       |             |                  | `IP`
-`RETINT`    | yes         | `privileged = 0` | all restored from stack
-`RST`       | yes         | `privileged = 0`, `hwint` = 1, `[eq|z|o|s] = 0` | all set to zero
 `STI`       | yes         | `hwint = 1`      |
 `SUB`       |             | `z`              | `rA`
 `XOR`       |             | `z`              | `rA`
