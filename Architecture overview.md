@@ -17,6 +17,7 @@
 * placed in data segment
 * grows from higher addresses to lower
 * 1 page is allocated for stack right now but this will be tweakable
+* when push'ing value to stack, `sp` is decreased by 2 and then value is stored on this address
 
 ## Registers
 
