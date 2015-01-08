@@ -3,49 +3,141 @@
 ## Design principles
 
 * load and store operations are performed by dedicated instructions
-* all memory-register transfers work with 16-bit (`uint16` - "word") or with 8-bit (`uint8` - "byte") operands
-* all memory-register transfers work with addresses that are aligned to the size of their operands - 2 bytes for `uint16`, 1 byte (so no alignment at all) for `uint8`
+* all memory-register transfers work with 16-bit operands, 8-bit operands are handled by special instructions when necessary
+* all memory-register transfers work with addresses that are aligned to the size of their operands - 2 bytes for 16-bit operands, 1 byte (so no alignment at all) for 8-bit operands
 * in most cases, destination operand is the first one. Exceptions are instructions that work with IO ports.
+* when content of a register is changed by instruction, several flags can be modified subsequently. E.g. when new value of register is zero, `z` flag is set.
+
 
 ## List of available instruction
+
+#### Notes on documentation
 
 * `rN` refers to generaly any register, from `r0` up to `r12` - special registers are refered to by their common names (e.g. `SP`).
 * `rA`, `rB` refer to the first and the second instruction operand respectively and stand for any register.
 * `<value>` means immediate, absolute value. This covers both integers, specified as base 10 or base 16 integers, both positive and negative, and labels and addresses, specified as `&label`
+* when instruction accepts more than one operand type, it is documented using `|` character, e.g. `(rA|<value>)` means either register or immediate value
 
-**Text below is outdated! I'l fix it as soon as possible, to match current state of instruction set after the massive overhaul by https://github.com/happz/ducky/commit/2c7e906dcffbd67c980a9030dc65d78bf898e10c**
 
-**Working on it right now**
+### Arithmetic
 
-### call
+All arithmetic instructions take at least one operand, register. In case of binary operations, the second operand can be a register or an immediate value. The result is always stored in the first operand.
 
-`call rN`, `call <address>`
+`add rA, (rB|<value>)`
 
-Call subroutine. Create new stack frame and perform jump to the specified address.
+`dec rA`
 
-### cli
+`inc rA`
 
-`cli`
+`mul rA, (rB|<value>)`
 
-Disable delivery of maskable hardware interrupts to the current CPU.
+`sub rA, (rB|<value>)`
 
-### hlt
+### Bitwise operations
 
-`hlt rN`, `hlt <exit code>`
+All bitwise operations - with exception of `not` - take two operands: register and either register or immediate value. The result if always stored in the first operand.
 
-Halt CPU. Its running state is terminated and no additional instructions are executed. Content of `rN` or specified `exit code` is returned to the machines as a exit code of finished program.
+`and rA, (rB|<value>)`
 
-### idle
+`not rA`
 
-`idle`
+`or rA, (rB|<value>)`
 
-Put CPU into idle state. Don't execute next instruction until hardware interrupt is delivered.
+`shiftl rA, (rB|<value>)`
 
-### int
+`shiftr rA, (rB|<value>)`
 
-`int rN`, `int <routine>`
+`xor rA, (rB|<values>)`
 
-Invoke software interrupt routine whose number is stored in register `rN`, or passed as immediate value. Allocate new stack page, save all registers (except `r0`) on stack, enable privileged mode and set `ip`, `cs` and `ds` to point to the address that's stored in the interrupt table on offset corresponding to the interrupt number to allow execution of routine.
+### Branching instructions
+
+#### Unconditional branching
+
+`j <`, 
+
+#### Conditional branching
+
+All conditional branching instructions comes in form `<inst> rA` or `<inst> <address>`. Depending on relevant flags, jump is performed to specified address.
+
+Instruction | Relevant flags
+------------|---------------
+`be`        | `e = 1`
+`bne`       | `e = 0`
+`bs`        | `s = 1`
+`bns`       | `s = 0`
+`bz`        | `z = 1`
+`bnz`       | `z = 0`
+`bg`        | `e = 0` and `s = 0`
+`bge`       | `e = 1` or `s = 0`
+`bl`        | `e = 0` and `s = 1`
+`ble`       | `e = 1` or `s = 1`
+
+#### Comparing
+
+Only one instruction is available for comparing of values, `cmp`. Compares its operands and sets corresponding flags.
+
+`cmp rA, (rB|<value>)`
+
+### Port IO
+
+All IO instructions take two operands: port number, specified by register or immediate value, and register.
+
+`in (rA|<port>), rB` - read 16-bit value from port and store it in `rB`
+`inb (rA|<port>), rB` - read 8-bit value from port and store it in `rB`
+`out (rA|<port>), rB` - write value from `rB` to port
+`outb (rA|<port>), rB` - write lower byte of `rB` to port
+
+### Interrupts
+
+#### Delivery
+
+If flag `hwint` is unset, no hardware IRQ can be accepted by CPU and stays queued. All queued IRQs will be delivered as soon as flag is set.
+
+`cli` - clear `hwint` flag
+
+`sti` - set `hwint` flag
+
+In need of waiting for external events it is possible to suspend CPU until the next IRQ is delivered.
+
+`idle` - wait until next IRQ
+
+#### Invocation
+
+Only software interrupt routines can be invoked by means of special instruction. When invoked several events take place:
+  * new stack page is allocated for interrupt routine ("interrupt stack")
+  * all registers - except of `r0` - are stored on interrupt stack
+  * privileged mode is enabled
+  * `ip`, `cs` and `ds` are set to values stored in interrupt vector table
+
+When routine ends (via `retint`) all these steps are undone, content of saved registers is restored, and possible return value can be found in `r0`.
+
+`int (rA|<index>)`
+
+`retint` - return from interrupt routine
+
+### Routines
+
+When routine is called, new stack frame is created. This step is undone when routines returns.
+
+`call (rA|<address>)`
+
+`ret`
+
+### Stack
+
+`pop rA`
+
+`push (rA|<value>)`
+
+### Miscellaneous
+
+`nop` - do absolutely nothing
+
+`hlt (rA|<value>)` - Halt CPU and set its exit code to specified value.
+
+`rst` - reset CPU state. All flags cleared, `privileged = 1`, all registers set to `0`
+
+-----
 
 ### lb
 
@@ -77,30 +169,6 @@ Move content of `rB` into `rA`. `rB` remains untouched.
 
 `mov r0, r1`
 
-### nop
-
-`nop`
-
-Do exactly nothing. Consume one cycle, all flags, registers (with exception if `IP`) and memory are left unmodified.
-
-### ret
-
-`ret`
-
-Return from subroutine. Stack frame is destroyed, no other registers are modified - routines may use any of them to pass return values.
-
-### retint
-
-`retint`
-
-Return from interrupt routine. CPU state is restored from stack, stack page is deallocated, and if routine wishes to return output, it is stored in `r0`.
-
-### rst
-
-`rst`
-
-Reset CPU's state.
-
 ### stb
 
 `stb rA, rB`, `stb rA[<offset>], rB`
@@ -109,11 +177,6 @@ Store lower 8 bits from `rB` in memory at address, stored in `rA`. If `offset` i
 
 `stb r0, r1`, `stb fp[8], r0`, `stb sp[-0x8], r0`
 
-### sti
-
-`sti`
-
-Enable delivery of maskable hardware interrupts to the current CPU.
 ### stw
 
 `stw rA, rB`, `stw rA[<offset>], rB`
@@ -129,193 +192,3 @@ Store 16-bit value from `rB` in memory at address, stored in `rA`. If `offset` i
 Swap values of two registers.
 
 `swp r0, r1`
-
-## Instruction flags
-
-Instruction | Privileged? | Modified flags   | Modified registers
-------------|-------------|------------------|-------------------
-`call`      |             |                  | `ip`, `sp`, `fp`
-`cli`       | yes         | `hwint = 0`      |
-`hlt`       | yes         |                  |
-`idle`      |             |                  |
-`int`       |             | `privileged = 1` | `ip`, `cs`, `ds`, `sp`, `fp`, `r0` if there's return value
-`lb`        |             | `z`              | `rA`
-`li`        |             | `z`              | `rA`
-`lw`        |             | `z`              | `rA`
-`mov`       |             |                  | `rA`
-`nop`       |             |                  |
-`ret`       |             |                  | `ip`, `sp`, `fp`, registers with return values
-`retint`    | yes         | `privileged = 0` | all restored to state saved by the last `int`
-`rst`       | yes         | `privileged = 0`, `hwint` = 1, `[e|z|o|s] = 0` | all set to zero
-`stb`       |             |                  |
-`sti`       | yes         | `hwint = 1`      |
-`stw`       |             |                  |
-`swp`       |             |                  | `rA`, `rB`
-
------
-
-
-
-### ADD
-
-`add rA, rB`
-
-Add `rB` to `rA`.
-
-### AND
-
-`and rA, rB`
-
-Perform bitwise AND operation of pair of bits from `rA` and `rB` and store result in `rA`.
-
-### CMP
-
-`cmp rA, rB`
-
-Compare content of `rA` and `rB` and modify arithmetic flags accordingly.
-
-### CPUID
-
-`cpuid rA`
-
-Request CPU and Core identification, it will be stored in `rA`.
-
-### DEC
-
-`dec rA`
-
-Decrement content of `rA` by one.
-
-### DIV
-
-`div rA, rB`
-
-Divide `rA` by `rB`.
-
-### IN
-
-`in rA, rB`, `in rA, rB b` for `uint8` access
-
-Read from IO port `rA` and store data in `rB`.
-
-### INC
-
-`inc rA`
-
-Incement content of `rA` by one.
-
-### JE
-
-`je rN`
-
-Perform jump to address, stored in `rN`, if `e` flag is set.
-
-### JMP
-
-`jmp rN`
-
-Perform jump to address, stored in `rN`.
-
-### JNE
-
-`jne rN`
-
-Perform jump to address, stored in `rN`, if `n` flag is not set.
-
-### JNS
-
-`js rN`
-
-Perform jump to address, stored in `rN`, if `s` flag is not set.
-
-### JNZ
-
-`jnz rN`
-
-Perform jump to address, stored in `rN`, if `z` flag is not set.
-
-### JS
-
-`js rN`
-
-Perform jump to address, stored in `rN`, if `s` flag is set.
-
-### JZ
-
-`jz rN`
-
-Perform jump to address, stored in `rN`, if `z` flag is set.
-
-### MUL
-
-`mul rA, rB`
-
-Multiply `rA` by `rB`.
-
-### NOT
-
-`not rA`
-
-Invert value of each bit in `rA`.
-
-### OR
-
-`or rA, rB`
-
-Perform bitwise OR operation of pair of bits from `rA` and `rB` and store result in `rA`.
-
-### OUT
-
-`out rA, rB`, `out rA, rB b` for `uint8` access
-
-Write `rB` to IO port `rA`.
-
-### POP
-
-`pop rN`
-
-Load value from top of the stack into `rN` and increment `SP`.
-
-### PUSH
-
-`push rN`
-
-Decrement `SP` and store content of `rN` on top of the stack.
-
-### SUB
-
-`sub rA, rB`
-
-Subtract `rB` from `rA`.
-
-### XOR
-
-`xor rA, rB`
-
-Perform bitwise XOR operation of pair of bits from `rA` and `rB` and store result in `rA`.
-
-`ADD`       |             | `z`              | `rA`
-`AND`       |             | `z`              | `rA`
-`CPUID`     | yes         |                  | `rA`
-`CMP`       |             | `e`, `z`, `s`    |
-`DEC`       |             | `z`              |
-`DIV`       |             | `z`              | `rA`
-`IN`        | yes         |                  | `rB`
-`INC`       |             | `z`              | `rA`
-`JE`        |             | `e = 0`          | `IP`
-`JMP`       |             |                  | `IP`
-`JS`        |             | `s = 0`          | `IP`
-`JZ`        |             | `z = 0`          | `IP`
-`JNE`       |             | `e = 0`          | `IP`
-`JNS`       |             | `s = 0`          | `IP`
-`JNZ`       |             | `z = 0`          | `IP`
-`MUL`       |             | `z`              | `rA`
-`NOT`       |             | `z`              | `rA`
-`OR`        |             | `z`              | `rA`
-`OUT`       | yes         |                  | `rB`
-`POP`       |             |                  | `rA`
-`PUSH`      |             |                  | `rA`
-`RET`       |             |                  | `IP`
-`STI`       | yes         | `hwint = 1`      |
-`SUB`       |             | `z`              | `rA`
-`XOR`       |             | `z`              | `rA`
