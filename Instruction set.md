@@ -9,15 +9,14 @@
 * when content of a register is changed by instruction, several flags can be modified subsequently. E.g. when new value of register is zero, `z` flag is set.
 
 
-## List of available instruction
-
-#### Notes on documentation
+## Notes on documentation
 
 * `rN` refers to generaly any register, from `r0` up to `r12` - special registers are refered to by their common names (e.g. `SP`).
 * `rA`, `rB` refer to the first and the second instruction operand respectively and stand for any register.
 * `<value>` means immediate, absolute value. This covers both integers, specified as base 10 or base 16 integers, both positive and negative, and labels and addresses, specified as `&label`
 * when instruction accepts more than one operand type, it is documented using `|` character, e.g. `(rA|<value>)` means either register or immediate value
 
+## Instructions
 
 ### Arithmetic
 
@@ -140,58 +139,31 @@ When routine is called, new stack frame is created. This step is undone when rou
 
 `rst` - reset CPU state. All flags cleared, `privileged = 1`, all registers set to `0`
 
------
+`mov rA, rB` - copy value of `rB` into `rA`
 
-### lb
+`swp rA, rB` - swap content of two registers
 
-`lb rA, rB`, `lb rA, rB[<offset>]`
+### Memory access
 
-Load 8-bit value from memory from address, stored in `rB`, and store it in `rA`. If `offset` is specified, address is modified with this offset before accessing memory.
+Address operand - `{address}` - can be specified in different ways:
 
-`lb r0, r1`, `lb r0, fp[8]`, `lb r0, sp[-0x8]`
+  * `rA` - address is stored in register
+  * `rA[<offset>]` - address is computed by addition of `rA` and `offset`. `offset` can be both positive and negative. `fp` and `sp` can be also used as `rA`.
 
-### li
+#### Read
 
-`li rA, <constant>`
+`lw rA, {address}`
 
-Load constant into `rA`.
+`lb rA, {address}` - load 1 byte from memory
 
-### lw
+`li rA, <constant>` - load `constant` into register
 
-`lw rA, rB`, `lw rA, rB[<offset>]`
+#### Write
 
-Load 16-bit value from memory from address, stored in `rB`, and store it in `rA`. If `offset` is specified, address is modified with this offset before accessing memory.
+`stw {address}, rA`
 
-`lw r0, r1`, `lw r0, fp[8]`, `lw r0, sp[-0x8]`
+`stb {addres}, rA` - store lower byte of `rA`
 
-### mov
+#### Compare-and-swap
 
-`mov rA, rB`
-
-Move content of `rB` into `rA`. `rB` remains untouched.
-
-`mov r0, r1`
-
-### stb
-
-`stb rA, rB`, `stb rA[<offset>], rB`
-
-Store lower 8 bits from `rB` in memory at address, stored in `rA`. If `offset` is specified, address is modified with this offset before accessing memory.
-
-`stb r0, r1`, `stb fp[8], r0`, `stb sp[-0x8], r0`
-
-### stw
-
-`stw rA, rB`, `stw rA[<offset>], rB`
-
-Store 16-bit value from `rB` in memory at address, stored in `rA`. If `offset` is specified, address is modified with this offset before accessing memory.
-
-`stw r0, r1`, `stw fp[8], r0`, `stw sp[-0x8], r0`
-
-### swp
-
-`swp rA, rB`
-
-Swap values of two registers.
-
-`swp r0, r1`
+`cas rA, rB, rC` - read 16-bit value from address in register `rA`. Compare it with value in register `rB` - if both are equal, take content of `rC` and store it in memory on address from `rA`, else store memory value in `rB`.
