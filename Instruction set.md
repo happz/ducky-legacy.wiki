@@ -83,8 +83,11 @@ Only one instruction is available for comparing of values, `cmp`. Compares its o
 All IO instructions take two operands: port number, specified by register or immediate value, and register.
 
 `in (rA|<port>), rB` - read 16-bit value from port and store it in `rB`
+
 `inb (rA|<port>), rB` - read 8-bit value from port and store it in `rB`
+
 `out (rA|<port>), rB` - write value from `rB` to port
+
 `outb (rA|<port>), rB` - write lower byte of `rB` to port
 
 ### Interrupts
